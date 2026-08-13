@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-ink-950: #10243e;
+	--color-ink-800: #1d3a5a;
+	--color-paper-50: #f7f9fa;
+	--color-paper-100: #edf1f3;
+	--color-tape-400: #f4c95d;
+	--color-coral-500: #e76551;
+	--color-mint-500: #34a98b;
+	--font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', serif;
+	--font-sans: 'Aptos', 'Segoe UI', system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', 'Cascadia Code', ui-monospace, monospace;
+}
+
+:root { font-family: var(--font-sans); color: var(--color-ink-950); background: var(--color-paper-100); font-synthesis: none; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: linear-gradient(90deg, rgb(16 36 62 / .035) 1px, transparent 1px), linear-gradient(rgb(16 36 62 / .035) 1px, transparent 1px), var(--color-paper-100); background-size: 24px 24px; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+@media print { @page { size: A4; margin: 14mm; } body { background: white; } .no-print { display: none !important; } .print-break { break-after: page; } }

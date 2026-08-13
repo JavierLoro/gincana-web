@@ -1,0 +1,22 @@
+services:
+  app:
+    image: gincana-web:2026-08-13-buttons3
+    container_name: gincana-web
+    ports:
+      - "192.168.1.164:3003:3000"
+      - "100.93.114.24:3003:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      ORIGIN: http://192.168.1.164:3003
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/').then(response=>{if(!response.ok)process.exit(1)}).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
