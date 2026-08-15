@@ -4,7 +4,7 @@ import { puzzleRegistry } from '../index';
 describe('puzzle registry', () => {
 	it('exposes every MVP template', () => {
 		expect(puzzleRegistry.list().map((template) => template.metadata.id)).toEqual([
-			'caesar', 'a1z26', 'morse', 'coordinates', 'symbol-substitution', 'fragments', 'reverse-text', 'acrostic'
+			'caesar', 'a1z26', 'morse', 'coordinates', 'symbol-substitution', 'fragments', 'reverse-text', 'acrostic', 'custom'
 		]);
 	});
 

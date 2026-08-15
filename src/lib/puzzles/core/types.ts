@@ -1,6 +1,6 @@
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 
-export type PuzzleCategory = 'cipher' | 'code' | 'spatial' | 'assembly' | 'wordplay';
+export type PuzzleCategory = 'cipher' | 'code' | 'spatial' | 'assembly' | 'wordplay' | 'custom';
 
 export type MaterialType =
 	| 'main_clue'
@@ -14,7 +14,7 @@ export type MaterialType =
 	| 'map_fragment'
 	| 'cutout';
 
-export type FieldType = 'text' | 'number' | 'boolean' | 'select';
+export type FieldType = 'text' | 'textarea' | 'number' | 'boolean' | 'select';
 
 export interface PuzzleFieldOption {
 	label: string;
@@ -26,7 +26,9 @@ export interface PuzzleFieldDefinition {
 	label: string;
 	type: FieldType;
 	defaultValue: unknown;
+	required?: boolean;
 	description?: string;
+	placeholder?: string;
 	min?: number;
 	max?: number;
 	options?: PuzzleFieldOption[];
@@ -54,6 +56,7 @@ export interface PuzzleGenerationContext {
 	destinationLocationId?: string;
 	externalClueLocationId?: string;
 	locationNames?: Record<string, string>;
+	supplementaryInfo?: string;
 }
 
 export interface PuzzleGenerationResult {

@@ -42,14 +42,16 @@ export function organizerMaterial(
 	const text = [
 		`Plantilla: ${templateName}`,
 		`Dificultad: ${input.difficulty}`,
-		`Inicio: ${namedLocation(input.context?.startLocationId)}`,
-		`Destino: ${namedLocation(input.context?.destinationLocationId)}`,
+		`La prueba se encuentra en: ${namedLocation(input.context?.startLocationId)}`,
+		`Después de resolverla, continuar hacia: ${namedLocation(input.context?.destinationLocationId)}`,
 		`Solución original: ${input.solution}`,
 		`Prueba generada: ${result.puzzleContent}`,
 		`Configuración: ${JSON.stringify(input.config)}`,
 		...details,
+		`Cómo funciona la prueba: ${result.instructions ?? 'Reconstruir la solución a partir de la prueba.'}`,
 		`Cómo resolver: ${result.instructions ?? 'Reconstruir la solución a partir de la prueba.'}`,
-		`Colocar pista externa en: ${locationName}`
+		`Información complementaria: ${input.context?.supplementaryInfo?.trim() || 'Sin información complementaria.'}`,
+		...(locationId ? [`Colocar la pista de apoyo en: ${locationName}`] : [])
 	].join('\n');
 	return material('organizer-card', 'organizer_card', 'Ficha del monitor', text, { printable: true });
 }

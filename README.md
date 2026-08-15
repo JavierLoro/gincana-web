@@ -1,62 +1,102 @@
 # Taller de pruebas
 
-> [!WARNING]
-> **Estado: idea / prototipo no funcional.** Este repositorio conserva una
-> exploración temprana del concepto. La aplicación está incompleta, no está
-> preparada para uso real y no debe considerarse una versión utilizable.
+Aplicación web para diseñar, organizar y preparar gincanas, campamentos y juegos de pistas. Reúne en un mismo proyecto las ubicaciones, pruebas, equipos, rutas, materiales imprimibles y explicaciones para monitores.
 
-Web application for designing complete activities for scavenger hunts, camps and escape rooms. Each template produces structured puzzle content, progressive hints, printable materials and an organizer setup card.
+> [!NOTE]
+> **Estado: prototipo funcional en desarrollo.** Es adecuado para pruebas locales y validación del concepto, pero todavía no es una aplicación multiusuario ni un despliegue de producción.
 
-## Development
+## Qué permite hacer
 
-Requirements: Node.js 22 and pnpm 10.
+- Crear proyectos con tema, descripción, edad orientativa y duración.
+- Registrar lugares y las características reales de cada espacio.
+- Crear pruebas mediante plantillas deterministas: César, A1Z26, Morse, coordenadas, sustitución de símbolos, fragmentos, texto inverso y acrósticos.
+- Diseñar pruebas completamente personalizadas.
+- Generar ambientación y contenido con IA desde el generador o directamente desde un proyecto.
+- Comparar las variantes de dificultad disponibles después de generar una prueba.
+- Preparar materiales para participantes, pistas progresivas, soluciones y fichas de montaje para monitores.
+- Organizar equipos, rutas, recursos y dependencias entre pruebas.
+- Imprimir el proyecto o jugar una ruta mediante enlaces y códigos QR.
+
+La descripción funcional completa se encuentra en [docs/concepto-funcional.md](docs/concepto-funcional.md).
+
+## Desarrollo local
+
+Requisitos: Node.js 22 o posterior y pnpm 10.
 
 ```sh
 pnpm install
+cp .env.example .env
 pnpm dev
 ```
 
-Run the quality gates with:
+Vite muestra las direcciones local y LAN disponibles. Para aceptar conexiones desde otros dispositivos de la red:
+
+```sh
+pnpm dev --host 0.0.0.0
+```
+
+## Generación con OpenAI
+
+La API key se utiliza exclusivamente en rutas de servidor y nunca debe exponerse en código cliente ni guardarse en el repositorio.
+
+```env
+OPENAI_API_KEY=tu_clave
+OPENAI_MODEL=gpt-5.6-luna
+```
+
+`OPENAI_MODEL` es configurable. Para priorizar el coste puede probarse, por ejemplo, `gpt-5-nano`. Tras cambiar variables de entorno, reinicia el servidor de desarrollo.
+
+La integración usa Responses API con Structured Outputs. La salida se valida antes de incorporarse a una prueba: estructura, solución inmutable y ausencia de la solución en el contenido para participantes.
+
+## Persistencia y privacidad
+
+Los proyectos se guardan actualmente en `localStorage`, bajo la clave `gincana.projects.v1`.
+
+- Los datos pertenecen al navegador y perfil desde el que se crearon.
+- Reiniciar o recompilar la aplicación no elimina normalmente el almacenamiento.
+- Borrar los datos del sitio, usar otro navegador o cambiar de origen/puerto puede mostrar un almacenamiento distinto.
+- No existe todavía sincronización entre dispositivos, cuentas de usuario ni copia de seguridad remota.
+
+`ProjectRepository` mantiene la interfaz de persistencia separada para poder sustituir el adaptador local por una base de datos más adelante.
+
+## Comprobaciones de calidad
 
 ```sh
 pnpm check
-pnpm test
+pnpm test:unit
 pnpm test:e2e
 pnpm build
 ```
 
-## Portable deployment
+## Impresión y PDF
 
-The SvelteKit Node adapter creates a self-contained server. A multi-stage Docker image is also included:
+Cada proyecto ofrece vistas separadas para organización, soluciones, montaje por ubicaciones y participantes. El diálogo de impresión del navegador permite guardarlas como PDF.
 
-```sh
-docker compose up --build
-```
-
-The application is available at `http://localhost:3000`. The MVP persists projects with `LocalProjectRepository`; the `ProjectRepository` interface can later be implemented with PostgreSQL/Supabase without coupling the editor to either provider.
-
-## Print and PDF
-
-Each project print page offers separate organizer, solutions, setup-by-location and participant views. The browser print dialog can save any of them as PDF. For an automated PDF from a reachable print URL:
+También puede generarse un PDF automatizado desde una URL accesible:
 
 ```sh
 pnpm pdf http://localhost:3000/projects/PROJECT_ID/print?view=participants exports/participants.pdf
 ```
 
-Because the MVP repository uses browser-local storage, the automated browser must have access to the same persisted project data. A shared PostgreSQL/Supabase repository removes that limitation in a multi-user deployment.
+Como los datos residen en el navegador, el navegador automatizado debe tener acceso al mismo almacenamiento local.
 
-## Gameplay and QR
+## Arquitectura
 
-Create a team and route in the project editor, then use its `Jugar` link. `Crear QR` adds a printable QR entry that opens the same team route. The gameplay flow presents participant-safe materials, progressive hints, normalized answer validation and navigation to the next route step.
+- `src/lib/puzzles`: motor, registro y plantillas deterministas.
+- `src/lib/ai`: contexto, prompts, esquemas, validación e integración con OpenAI.
+- `src/lib/domain`: entidades del proyecto.
+- `src/lib/storage`: contrato de persistencia y adaptador local.
+- `src/lib/validation`: validación de proyectos, rutas y dependencias.
+- `src/lib/materials`: preparación de materiales físicos por ubicación.
+- `src/lib/themes`: presentación separada de la lógica de las pruebas.
+- `src/routes/api/ai`: llamadas de IA ejecutadas únicamente en servidor.
 
-## Architecture
+## Despliegue portable
 
-- `src/lib/puzzles`: engine, registry and deterministic templates.
-- `src/lib/domain`: entities and Zod schemas.
-- `src/lib/storage`: persistence contract and local adapter.
-- `src/lib/validation`: project, route and dependency checks.
-- `src/lib/materials`: physical setup grouped by location.
-- `src/lib/themes`: presentation separated from puzzle logic.
-- `src/lib/ai`: future narrative provider contract, never used for deterministic logic.
+El adaptador Node de SvelteKit genera un servidor autocontenido. El repositorio incluye también una imagen Docker multietapa:
 
-Code, types, comments and internal technical documentation are written in English. The user interface is in Spanish.
+```sh
+docker compose up --build
+```
+
+La configuración Docker expone la aplicación en `http://localhost:3000`. No debe considerarse un despliegue de producción sin sustituir la persistencia local, definir autenticación, límites de uso, copias de seguridad y gestión de secretos.

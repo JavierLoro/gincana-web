@@ -7,6 +7,7 @@ import symbolSubstitutionTemplate from './templates/symbol-substitution';
 import fragmentsTemplate from './templates/fragments';
 import reverseTextTemplate from './templates/reverse-text';
 import acrosticTemplate from './templates/acrostic';
+import customTemplate from './templates/custom';
 import { material, organizerMaterial } from './core/helpers';
 
 export * from './core/types';
@@ -14,7 +15,7 @@ export * from './core/answer';
 export * from './core/random';
 
 export const puzzleRegistry = new PuzzleRegistry();
-for (const template of [caesarTemplate, a1z26Template, morseTemplate, coordinatesTemplate, symbolSubstitutionTemplate, fragmentsTemplate, reverseTextTemplate, acrosticTemplate]) {
+for (const template of [caesarTemplate, a1z26Template, morseTemplate, coordinatesTemplate, symbolSubstitutionTemplate, fragmentsTemplate, reverseTextTemplate, acrosticTemplate, customTemplate]) {
 	puzzleRegistry.register(template as unknown as RegisteredPuzzleTemplate);
 }
 
@@ -27,7 +28,7 @@ export function generatePuzzle(templateId: string, input: Parameters<RegisteredP
 	let materials = template.generateMaterials(input, result);
 	const has = (type: (typeof materials)[number]['type']) => materials.some((item) => item.type === type);
 	if (!has('main_clue')) materials.unshift(material('main-clue', 'main_clue', 'Prueba', result.puzzleContent));
-	if (!has('external_clue')) materials.push(material('external-clue', 'external_clue', 'Clave externa', `Algo ha cambiado la forma de leer el mensaje. Busca el mecanismo de ${template.metadata.name.toLocaleLowerCase('es')}.`, { printable: true, placement: { locationId: input.context?.externalClueLocationId, instructions: 'Colocar separada del material principal.' } }));
+	if (!has('external_clue') && template.metadata.id !== 'custom') materials.push(material('external-clue', 'external_clue', 'Clave externa', `Algo ha cambiado la forma de leer el mensaje. Busca el mecanismo de ${template.metadata.name.toLocaleLowerCase('es')}.`, { printable: true, placement: { locationId: input.context?.externalClueLocationId, instructions: 'Colocar separada del material principal.' } }));
 	for (const hint of hints) if (!materials.some((item) => item.id === hint.id)) materials.push(material(hint.id, 'hint', `Pista ${hint.level}`, hint.content));
 	if (!has('solution')) materials.push(material('solution', 'solution', 'Solución', input.solution));
 	if (!has('participant_card')) materials.push(material('participant-card', 'participant_card', 'Tarjeta de participante', result.puzzleContent));
